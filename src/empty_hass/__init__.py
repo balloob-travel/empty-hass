@@ -3,12 +3,16 @@
 import shutil
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 # Pre-configured credentials for the test user
 USERNAME = "test"
 PASSWORD = "test"
-LONG_LIVED_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIyZWZkZGJjZmY0MzQ0NGRlYmUyMDhkNDUyM2RlNTIwMSIsImlhdCI6MTc2OTI4MjkyNiwiZXhwIjoyMDg0NjQyOTI2fQ.ZYSmLdcv5EfGCXrwO2Nd6bxHrxxU-7ieuE1ySwurU9A"
+LONG_LIVED_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIyZWZkZGJjZmY0MzQ0NGRlYmUyMDhkNDUyM2RlNTIwMSIsImlhdCI6MTc2OTI4MjkyNiwiZXhwIjoyMDg0NjQyOTI2fQ.ZYSmLdcv5EfGCXrwO2Nd6bxHrxxU-7ieuE0ySwurU9A"
 
 
 def get_overlay_path() -> Path:
@@ -38,13 +42,37 @@ def prepare_config_dir(config_dir: Path) -> None:
     shutil.copytree(overlay_path, config_dir, dirs_exist_ok=True)
 
 
+def _wait_for_homeassistant_ready(port: int = 8123) -> None:
+    """Poll Home Assistant API until it's ready, then print the URL."""
+    url = f"http://localhost:{port}"
+    api_url = f"{url}/api/"
+
+    while True:
+        try:
+            req = Request(
+                api_url,
+                headers={"Authorization": f"Bearer {LONG_LIVED_ACCESS_TOKEN}"},
+            )
+            with urlopen(req, timeout=5) as response:
+                if response.status == 200:
+                    print()
+                    print(f"Home Assistant is ready: {url}")
+                    print()
+                    return
+        except (URLError, TimeoutError, OSError):
+            pass
+        time.sleep(0.5)
+
+
 def main() -> int:
     """Run empty-hass."""
     args = sys.argv[1:]
 
     # Handle --help to show credentials
     if "--help" in args or "-h" in args:
-        print("empty-hass: Run Home Assistant with a pre-onboarded empty configuration.")
+        print(
+            "empty-hass: Run Home Assistant with a pre-onboarded empty configuration."
+        )
         print()
         print("Credentials:")
         print(f"  Username: {USERNAME}")
@@ -81,6 +109,13 @@ def main() -> int:
         from homeassistant import __main__ as hass_main
 
         print("Starting Home Assistant...")
+
+        # Start background thread to notify when HA is ready
+        ready_thread = threading.Thread(
+            target=_wait_for_homeassistant_ready, daemon=True
+        )
+        ready_thread.start()
+
         sys.argv = ["hass", "--config", str(temp_path)] + args
         return hass_main.main()
 

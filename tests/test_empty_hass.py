@@ -22,6 +22,28 @@ logger = logging.getLogger(__name__)
 HA_PORT = 8123
 
 
+def wait_for_homeassistant(port: int = HA_PORT, timeout: int = 120) -> bool:
+    """Wait for Home Assistant to be ready, return True if ready, False if timeout."""
+    url = f"http://localhost:{port}/api/"
+    start_time = time.time()
+
+    while time.time() - start_time < timeout:
+        try:
+            req = Request(
+                url,
+                headers={"Authorization": f"Bearer {LONG_LIVED_ACCESS_TOKEN}"},
+            )
+            with urlopen(req, timeout=5) as response:
+                if response.status == 200:
+                    logger.debug("Home Assistant is ready")
+                    return True
+        except (URLError, TimeoutError, OSError) as e:
+            logger.debug("Waiting for Home Assistant: %s", e)
+        time.sleep(0.5)
+
+    return False
+
+
 @pytest.fixture(scope="session")
 def running_homeassistant(tmp_path_factory):
     """Start Home Assistant with the overlay config for the test session."""
@@ -35,6 +57,12 @@ def running_homeassistant(tmp_path_factory):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
+
+    # Wait for Home Assistant to be ready
+    if not wait_for_homeassistant():
+        proc.terminate()
+        proc.wait(timeout=10)
+        pytest.fail("Home Assistant did not start in time")
 
     yield config_dir
 
