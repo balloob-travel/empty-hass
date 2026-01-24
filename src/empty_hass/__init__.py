@@ -5,6 +5,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Pre-configured credentials for the test user
+USERNAME = "test"
+PASSWORD = "test"
+LONG_LIVED_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIyZWZkZGJjZmY0MzQ0NGRlYmUyMDhkNDUyM2RlNTIwMSIsImlhdCI6MTc2OTI4MjkyNiwiZXhwIjoyMDg0NjQyOTI2fQ.ZYSmLdcv5EfGCXrwO2Nd6bxHrxxU-7ieuE1ySwurU9A"
+
 
 def get_overlay_path() -> Path:
     """Get the path to the onboarded-config-overlay directory."""
@@ -36,6 +41,23 @@ def prepare_config_dir(config_dir: Path) -> None:
 def main() -> int:
     """Run empty-hass."""
     args = sys.argv[1:]
+
+    # Handle --help to show credentials
+    if "--help" in args or "-h" in args:
+        print("empty-hass: Run Home Assistant with a pre-onboarded empty configuration.")
+        print()
+        print("Credentials:")
+        print(f"  Username: {USERNAME}")
+        print(f"  Password: {PASSWORD}")
+        print()
+        print("Long-lived access token:")
+        print(f"  {LONG_LIVED_ACCESS_TOKEN}")
+        print()
+        print("All other arguments are passed through to Home Assistant.")
+        print("Run 'hass --help' for Home Assistant options.")
+        print()
+        print("Note: --config/-c is not supported (empty-hass manages its own config).")
+        return 0
 
     # Reject --config/-c (the only arg we intercept)
     for arg in args:

@@ -9,16 +9,16 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from empty_hass import prepare_config_dir
+from empty_hass import (
+    LONG_LIVED_ACCESS_TOKEN,
+    PASSWORD,
+    USERNAME,
+    prepare_config_dir,
+)
 
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
-
-# Credentials from README
-TEST_USERNAME = "test"
-TEST_PASSWORD = "test"
-LONG_LIVED_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIyZWZkZGJjZmY0MzQ0NGRlYmUyMDhkNDUyM2RlNTIwMSIsImlhdCI6MTc2OTI4MjkyNiwiZXhwIjoyMDg0NjQyOTI2fQ.ZYSmLdcv5EfGCXrwO2Nd6bxHrxxU-7ieuE0ySwurU9A"
 HA_PORT = 8123
 
 
@@ -68,8 +68,8 @@ def test_auth_validate_credentials(running_homeassistant):
             "-c",
             str(running_homeassistant),
             "validate",
-            TEST_USERNAME,
-            TEST_PASSWORD,
+            USERNAME,
+            PASSWORD,
         ],
         capture_output=True,
         text=True,
