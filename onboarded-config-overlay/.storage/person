@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "minor_version": 1,
+  "key": "person",
+  "data": {
+    "items": [
+      {
+        "id": "test_user",
+        "name": "Test User",
+        "user_id": "b18c57a6609d43a996938267378d776c",
+        "device_trackers": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "auth",
+  "data": {
+    "users": [
+      {
+        "id": "b18c57a6609d43a996938267378d776c",
+        "group_ids": [
+          "system-admin"
+        ],
+        "is_owner": true,
+        "is_active": true,
+        "name": "Test User",
+        "system_generated": false,
+        "local_only": false
+      }
+    ],
+    "groups": [
+      {
+        "id": "system-admin",
+        "name": "Administrators"
+      },
+      {
+        "id": "system-users",
+        "name": "Users"
+      },
+      {
+        "id": "system-read-only",
+        "name": "Read Only"
+      }
+    ],
+    "credentials": [
+      {
+        "id": "62140dcb23204ba589579bb044105d79",
+        "user_id": "b18c57a6609d43a996938267378d776c",
+        "auth_provider_type": "homeassistant",
+        "auth_provider_id": null,
+        "data": {
+          "username": "test"
+        }
+      }
+    ],
+    "refresh_tokens": [
+      {
+        "id": "2efddbcff43444debe208d4523de5201",
+        "user_id": "b18c57a6609d43a996938267378d776c",
+        "client_id": null,
+        "client_name": "Debug Session",
+        "client_icon": null,
+        "token_type": "long_lived_access_token",
+        "created_at": "2026-01-24T19:28:46.473560+00:00",
+        "access_token_expiration": 315360000,
+        "token": "919fc56a0e862368763b4c502a10c1b3a883a4280cb2aaaa0dbfc08c27368e56019db2448d090b3b119edd98aa5febde5a80cc45ad5499eb44b5f4e5de38a278",
+        "jwt_key": "a313f6a213a9dbbd63fd6dacd443e4824afbf9b12143d5d89da34ed5c0ef59157f04d381bff4d5b4c85c55c39b9560efd0793a4d206ac2596a3608e4c41c33a2",
+        "last_used_at": "2026-01-24T19:28:46.473888+00:00",
+        "last_used_ip": null,
+        "expire_at": null,
+        "credential_id": null,
+        "version": "2026.1.3"
+      }
+    ]
+  }
+}

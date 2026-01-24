@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "empty-hass"
+version = "0.1.0"
+description = "Run Home Assistant with a pre-onboarded empty configuration"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["homeassistant"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-timeout"]
+
+[project.scripts]
+empty-hass = "empty_hass:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/empty_hass"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"onboarded-config-overlay" = "share/empty-hass/onboarded-config-overlay"
