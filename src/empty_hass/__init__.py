@@ -83,6 +83,9 @@ def main() -> int:
         print("Long-lived access token:")
         print(f"  {LONG_LIVED_ACCESS_TOKEN}")
         print()
+        print("Options:")
+        print("  --port PORT  Run Home Assistant on a custom port")
+        print()
         print("All other arguments are passed through to Home Assistant.")
         print("Run 'hass --help' for Home Assistant options.")
         print()
@@ -99,6 +102,22 @@ def main() -> int:
             )
             return 1
 
+    # Parse --port argument
+    port: int | None = None
+    filtered_args = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--port" and i + 1 < len(args):
+            port = int(args[i + 1])
+            i += 2
+        elif args[i].startswith("--port="):
+            port = int(args[i].split("=", 1)[1])
+            i += 1
+        else:
+            filtered_args.append(args[i])
+            i += 1
+    args = filtered_args
+
     # Create temporary directory
     with tempfile.TemporaryDirectory(prefix="empty-hass-") as temp_dir:
         temp_path = Path(temp_dir)
@@ -106,15 +125,21 @@ def main() -> int:
         print(f"Setting up configuration in {temp_path}...")
         prepare_config_dir(temp_path)
 
+        # Configure custom port if specified
+        if port is not None:
+            config_yaml = temp_path / "configuration.yaml"
+            with config_yaml.open("a") as f:
+                f.write(f"\nhttp:\n  server_port: {port}\n")
+
         print("Starting Home Assistant...")
 
         # Start background thread to notify when HA is ready
         ready_thread = threading.Thread(
-            target=_wait_for_homeassistant_ready, daemon=True
+            target=_wait_for_homeassistant_ready,
+            args=(port or 8123,),
+            daemon=True,
         )
         ready_thread.start()
-
-        print("YO")
 
         # Run Home Assistant as a subprocess using the same Python interpreter
         with suppress(KeyboardInterrupt):
