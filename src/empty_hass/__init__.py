@@ -58,8 +58,7 @@ def _wait_for_homeassistant_ready(port: int = 8123) -> None:
             )
             with urlopen(req, timeout=5) as response:
                 if response.status == 200:
-                    data = json.loads(response.read().decode())
-                    if data.get("state") == "RUNNING":
+                    if (data := json.loads(response.read())).get("state") == "RUNNING":
                         print()
                         print(f"Home Assistant is ready: {url}")
                         print()
