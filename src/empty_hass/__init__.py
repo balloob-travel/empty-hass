@@ -1,5 +1,6 @@
 """Run Home Assistant with a pre-onboarded empty configuration."""
 
+import json
 import shutil
 from contextlib import suppress
 import subprocess
@@ -45,9 +46,9 @@ def prepare_config_dir(config_dir: Path) -> None:
 
 
 def _wait_for_homeassistant_ready(port: int = 8123) -> None:
-    """Poll Home Assistant API until it's ready, then print the URL."""
+    """Poll Home Assistant API until it's running, then print the URL."""
     url = f"http://localhost:{port}"
-    api_url = f"{url}/api/"
+    api_url = f"{url}/api/config"
 
     while True:
         try:
@@ -57,11 +58,13 @@ def _wait_for_homeassistant_ready(port: int = 8123) -> None:
             )
             with urlopen(req, timeout=5) as response:
                 if response.status == 200:
-                    print()
-                    print(f"Home Assistant is ready: {url}")
-                    print()
-                    return
-        except (URLError, TimeoutError, OSError):
+                    data = json.loads(response.read().decode())
+                    if data.get("state") == "RUNNING":
+                        print()
+                        print(f"Home Assistant is ready: {url}")
+                        print()
+                        return
+        except (URLError, TimeoutError, OSError, json.JSONDecodeError):
             pass
         time.sleep(0.5)
 
