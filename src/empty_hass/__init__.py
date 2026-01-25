@@ -57,12 +57,14 @@ def _wait_for_homeassistant_ready(port: int = 8123) -> None:
                 headers={"Authorization": f"Bearer {LONG_LIVED_ACCESS_TOKEN}"},
             )
             with urlopen(req, timeout=5) as response:
-                if response.status == 200:
-                    if (data := json.loads(response.read())).get("state") == "RUNNING":
-                        print()
-                        print(f"Home Assistant is ready: {url}")
-                        print()
-                        return
+                if (
+                    response.status == 200
+                    and json.loads(response.read()).get("state") == "RUNNING"
+                ):
+                    print()
+                    print(f"Home Assistant is ready: {url}")
+                    print()
+                    return
         except (URLError, TimeoutError, OSError, json.JSONDecodeError):
             pass
         time.sleep(0.5)
