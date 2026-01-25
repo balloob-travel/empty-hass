@@ -1,6 +1,8 @@
 """Run Home Assistant with a pre-onboarded empty configuration."""
 
 import shutil
+from contextlib import suppress
+import subprocess
 import sys
 import tempfile
 import threading
@@ -104,10 +106,6 @@ def main() -> int:
         print(f"Setting up configuration in {temp_path}...")
         prepare_config_dir(temp_path)
 
-        # Importing HA can take a bit as it does first-time compile,
-        # so do it after we print that we're creating config to give user feedback.
-        from homeassistant import __main__ as hass_main
-
         print("Starting Home Assistant...")
 
         # Start background thread to notify when HA is ready
@@ -116,8 +114,17 @@ def main() -> int:
         )
         ready_thread.start()
 
-        sys.argv = ["hass", "--config", str(temp_path)] + args
-        return hass_main.main()
+        print("YO")
+
+        # Run Home Assistant as a subprocess using the same Python interpreter
+        with suppress(KeyboardInterrupt):
+            result = subprocess.run(
+                [sys.executable, "-m", "homeassistant", "--config", str(temp_path)]
+                + args
+            )
+            return result.returncode
+
+        return 0
 
 
 if __name__ == "__main__":
