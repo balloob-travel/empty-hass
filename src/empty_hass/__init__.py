@@ -1,6 +1,7 @@
 """Run Home Assistant with a pre-onboarded empty configuration."""
 
 import json
+import os
 import shutil
 from contextlib import suppress
 import subprocess
@@ -145,15 +146,17 @@ def main() -> int:
         )
         ready_thread.start()
 
-        # Run Home Assistant as a subprocess using the same Python interpreter
-        with suppress(KeyboardInterrupt):
-            result = subprocess.run(
-                [sys.executable, "-m", "homeassistant", "--config", str(temp_path)]
-                + args
-            )
-            return result.returncode
+        # Run Home Assistant
+        ha_cmd = [sys.executable, "-m", "homeassistant", "--config", str(temp_path)] + args
 
-        return 0
+        if sys.platform == "win32":
+            # On Windows, use subprocess to properly handle signals
+            with suppress(KeyboardInterrupt):
+                return subprocess.call(ha_cmd)
+            return 0
+        else:
+            # On Unix, exec replaces the process
+            os.execvp(ha_cmd[0], ha_cmd)
 
 
 if __name__ == "__main__":
