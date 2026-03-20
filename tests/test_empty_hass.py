@@ -13,6 +13,7 @@ from empty_hass import (
     LONG_LIVED_ACCESS_TOKEN,
     PASSWORD,
     USERNAME,
+    main,
     prepare_config_dir,
 )
 
@@ -107,3 +108,11 @@ def test_auth_validate_credentials(running_homeassistant):
     assert "Auth valid" in result.stdout, (
         f"Auth validation failed: {result.stdout} {result.stderr}"
     )
+
+
+def test_main_prints_access_token(monkeypatch, capsys):
+    """Test that the CLI can print the long-lived access token."""
+    monkeypatch.setattr(sys, "argv", ["empty-hass", "--print-access-token"])
+
+    assert main() == 0
+    assert capsys.readouterr().out == f"{LONG_LIVED_ACCESS_TOKEN}\n"

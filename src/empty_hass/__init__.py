@@ -74,6 +74,10 @@ def main() -> int:
     """Run empty-hass."""
     args = sys.argv[1:]
 
+    if "--print-access-token" in args:
+        print(LONG_LIVED_ACCESS_TOKEN)
+        return 0
+
     # Handle --help to show credentials
     if "--help" in args or "-h" in args:
         print(
@@ -88,6 +92,7 @@ def main() -> int:
         print(f"  {LONG_LIVED_ACCESS_TOKEN}")
         print()
         print("Options:")
+        print("  --print-access-token  Print the long-lived access token and exit")
         print("  --port PORT  Run Home Assistant on a custom port")
         print()
         print("All other arguments are passed through to Home Assistant.")
