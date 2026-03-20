@@ -70,6 +70,20 @@ def _wait_for_homeassistant_ready(port: int = 8123) -> None:
         time.sleep(0.5)
 
 
+def _build_homeassistant_command(config_dir: Path, args: list[str]) -> list[str]:
+    """Build the Home Assistant command line.
+
+    Run Home Assistant in debug mode so it stays attached to the parent process
+    instead of daemonizing into the background.
+    """
+    command = [sys.executable, "-m", "homeassistant", "--config", str(config_dir)]
+
+    if not any(arg in ("-d", "--debug") for arg in args):
+        command.append("--debug")
+
+    return command + args
+
+
 def main() -> int:
     """Run empty-hass."""
     args = sys.argv[1:]
@@ -147,10 +161,7 @@ def main() -> int:
 
         # Run Home Assistant as a subprocess using the same Python interpreter
         with suppress(KeyboardInterrupt):
-            result = subprocess.run(
-                [sys.executable, "-m", "homeassistant", "--config", str(temp_path)]
-                + args
-            )
+            result = subprocess.run(_build_homeassistant_command(temp_path, args))
             return result.returncode
 
         return 0

@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 import pytest
 
 from empty_hass import (
+    _build_homeassistant_command,
     LONG_LIVED_ACCESS_TOKEN,
     PASSWORD,
     USERNAME,
@@ -107,3 +108,29 @@ def test_auth_validate_credentials(running_homeassistant):
     assert "Auth valid" in result.stdout, (
         f"Auth validation failed: {result.stdout} {result.stderr}"
     )
+
+
+def test_build_homeassistant_command_adds_debug(tmp_path):
+    """Test that empty-hass forces Home Assistant to run in debug mode."""
+    assert _build_homeassistant_command(tmp_path, ["--safe-mode"]) == [
+        sys.executable,
+        "-m",
+        "homeassistant",
+        "--config",
+        str(tmp_path),
+        "--debug",
+        "--safe-mode",
+    ]
+
+
+def test_build_homeassistant_command_preserves_existing_debug_flag(tmp_path):
+    """Test that empty-hass does not duplicate an explicit debug flag."""
+    assert _build_homeassistant_command(tmp_path, ["--debug", "--safe-mode"]) == [
+        sys.executable,
+        "-m",
+        "homeassistant",
+        "--config",
+        str(tmp_path),
+        "--debug",
+        "--safe-mode",
+    ]
