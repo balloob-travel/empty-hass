@@ -47,8 +47,19 @@ def prepare_config_dir(config_dir: Path) -> None:
 
 def _wait_for_homeassistant_ready(port: int = 8123) -> None:
     """Poll Home Assistant API until it's running, then print the URL."""
+    wait_for_homeassistant_ready(port=port, announce_url=True)
+
+
+def wait_for_homeassistant_ready(
+    port: int = 8123,
+    *,
+    timeout: float | None = None,
+    announce_url: bool = False,
+) -> None:
+    """Poll Home Assistant API until it's running."""
     url = f"http://localhost:{port}"
     api_url = f"{url}/api/config"
+    started = time.monotonic()
 
     while True:
         try:
@@ -61,12 +72,15 @@ def _wait_for_homeassistant_ready(port: int = 8123) -> None:
                     response.status == 200
                     and json.loads(response.read()).get("state") == "RUNNING"
                 ):
-                    print()
-                    print(f"Home Assistant is ready: {url}")
-                    print()
+                    if announce_url:
+                        print()
+                        print(f"Home Assistant is ready: {url}")
+                        print()
                     return
         except (URLError, TimeoutError, OSError, json.JSONDecodeError):
             pass
+        if timeout is not None and time.monotonic() - started >= timeout:
+            raise TimeoutError(f"Timed out waiting for Home Assistant on {url}")
         time.sleep(0.5)
 
 

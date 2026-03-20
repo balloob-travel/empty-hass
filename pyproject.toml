@@ -8,13 +8,14 @@ version = "0.1.0"
 description = "Run Home Assistant with a pre-onboarded empty configuration"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["homeassistant"]
+dependencies = ["homeassistant", "playwright"]
 
 [dependency-groups]
 dev = ["pytest", "pytest-timeout"]
 
 [project.scripts]
 empty-hass = "empty_hass:main"
+empty-hass-screenshot = "empty_hass.screenshots:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/empty_hass"]
