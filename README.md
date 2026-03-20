@@ -21,3 +21,13 @@ This will:
 ```
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiIyZWZkZGJjZmY0MzQ0NGRlYmUyMDhkNDUyM2RlNTIwMSIsImlhdCI6MTc2OTI4MjkyNiwiZXhwIjoyMDg0NjQyOTI2fQ.ZYSmLdcv5EfGCXrwO2Nd6bxHrxxU-7ieuE0ySwurU9A
 ```
+
+## Frontend development
+
+Point Home Assistant at a local frontend checkout by setting
+`frontend.development_repo` in the generated `configuration.yaml`:
+
+```bash
+uvx --from git+https://github.com/balloob/empty-hass empty-hass \
+  --frontend-dev-repo /path/to/frontend
+```

@@ -4,6 +4,7 @@ import logging
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -13,6 +14,7 @@ from empty_hass import (
     LONG_LIVED_ACCESS_TOKEN,
     PASSWORD,
     USERNAME,
+    main,
     prepare_config_dir,
 )
 
@@ -106,4 +108,109 @@ def test_auth_validate_credentials(running_homeassistant):
 
     assert "Auth valid" in result.stdout, (
         f"Auth validation failed: {result.stdout} {result.stderr}"
+    )
+
+
+class _TemporaryDirectoryStub:
+    """Minimal TemporaryDirectory replacement for unit tests."""
+
+    def __init__(self, path):
+        """Store the target path."""
+        self._path = path
+
+    def __enter__(self):
+        """Return the configured path."""
+        return str(self._path)
+
+    def __exit__(self, exc_type, exc, tb):
+        """Leave the directory in place for assertions."""
+        return False
+
+
+class _ThreadStub:
+    """Minimal thread replacement for unit tests."""
+
+    def __init__(self, *args, **kwargs):
+        """Accept the threading.Thread signature."""
+
+    def start(self):
+        """Skip starting background work in unit tests."""
+
+
+def test_main_appends_frontend_repo_to_configuration(tmp_path, monkeypatch):
+    """Test that the frontend dev repo flag updates configuration.yaml."""
+    frontend_repo = "/Users/paulus/dev/hass/frontend"
+    captured = {}
+
+    def fake_prepare_config_dir(config_dir):
+        (config_dir / "configuration.yaml").write_text("default_config: true\n")
+
+    def fake_run(cmd):
+        captured["cmd"] = cmd
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(
+        "empty_hass.tempfile.TemporaryDirectory",
+        lambda prefix="empty-hass-": _TemporaryDirectoryStub(tmp_path),
+    )
+    monkeypatch.setattr("empty_hass.prepare_config_dir", fake_prepare_config_dir)
+    monkeypatch.setattr("empty_hass.threading.Thread", _ThreadStub)
+    monkeypatch.setattr("empty_hass.subprocess.run", fake_run)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["empty-hass", "--frontend-dev-repo", frontend_repo, "--debug"],
+    )
+
+    assert main() == 0
+    assert captured["cmd"] == [
+        sys.executable,
+        "-m",
+        "homeassistant",
+        "--config",
+        str(tmp_path),
+        "--debug",
+    ]
+    assert (tmp_path / "configuration.yaml").read_text() == (
+        "default_config: true\n"
+        "\n"
+        "frontend:\n"
+        f'  development_repo: "{frontend_repo}"\n'
+    )
+
+
+def test_main_appends_port_and_frontend_repo_configuration(tmp_path, monkeypatch):
+    """Test that runtime options are appended together in configuration.yaml."""
+    frontend_repo = "/tmp/frontend repo"
+
+    def fake_prepare_config_dir(config_dir):
+        (config_dir / "configuration.yaml").write_text("default_config: true\n")
+
+    monkeypatch.setattr(
+        "empty_hass.tempfile.TemporaryDirectory",
+        lambda prefix="empty-hass-": _TemporaryDirectoryStub(tmp_path),
+    )
+    monkeypatch.setattr("empty_hass.prepare_config_dir", fake_prepare_config_dir)
+    monkeypatch.setattr("empty_hass.threading.Thread", _ThreadStub)
+    monkeypatch.setattr(
+        "empty_hass.subprocess.run", lambda cmd: SimpleNamespace(returncode=0)
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "empty-hass",
+            "--port=1234",
+            f"--frontend-dev-repo={frontend_repo}",
+        ],
+    )
+
+    assert main() == 0
+    assert (tmp_path / "configuration.yaml").read_text() == (
+        "default_config: true\n"
+        "\n"
+        "http:\n"
+        "  server_port: 1234\n"
+        "frontend:\n"
+        f'  development_repo: "{frontend_repo}"\n'
     )
